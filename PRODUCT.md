@@ -28,7 +28,7 @@ True full-stack range: frontend through backend and cloud, in both React/Node.js
 - Shared by link only. The site is not meant to be found through search, so visitors arrive with some context from the person or profile that sent them.
 - LinkedIn link previews need to keep working, which is why crawlers are allowed to fetch pages that carry `noindex`.
 - Contact happens outside the site: email, LinkedIn, or GitHub.
-- Current availability wording: "Open to consulting engagements and new full-time roles".
+- Current availability wording: "Currently on a long-term client engagement" (not taking new work as of Dec 2026).
 
 ## Capabilities and Constraints
 

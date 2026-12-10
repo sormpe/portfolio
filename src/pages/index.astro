@@ -15,6 +15,11 @@ const layerName = (id: string) => layers.find((layer) => layer.id === id)?.name;
 const projectById = (id: string) => projects.find((project) => project.id === id)!;
 // The contact row starts mid-list so it doesn't repeat the hero's opening logos.
 const contactLogos = [...logoPaths.slice(5), ...logoPaths.slice(0, 5)];
+// "Frontend and backend work", "Frontend, backend and cloud work": names the layers a date row's details hold.
+const workLabel = (project: (typeof projects)[number]) => {
+	const names = layers.filter((layer) => project.work[layer.id]).map((layer, index) => (index === 0 ? layer.name : layer.name.toLowerCase()));
+	return `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]} work`;
+};
 const firstLayer = (project: (typeof projects)[number]) => layers.find((layer) => project.work[layer.id])!;
 ---
 
@@ -55,6 +60,23 @@ const firstLayer = (project: (typeof projects)[number]) => layers.find((layer) =
 				<button type="button" data-work-view="date" aria-pressed="false">By date</button>
 			</div>
 			<div id="work-layers">
+			{/* With JavaScript, the rail becomes the switch and one layer shows at a time. */}
+			<div class="layer-tabs" role="tablist" aria-label="Layers" aria-orientation="vertical" hidden>
+				{layers.map((layer, index) => (
+					<button
+						type="button"
+						role="tab"
+						class="layer-tab"
+						id={`tab-${layer.id}`}
+						aria-controls={layer.id}
+						aria-selected={String(index === 0)}
+						tabindex={index === 0 ? '0' : '-1'}
+						data-layer={layer.id}
+					>
+						{layer.name}<span class="layer-tab__count">{layer.order.length}<span class="visually-hidden"> projects</span></span>
+					</button>
+				))}
+			</div>
 			{layers.map((layer) => (
 				<section class="layer" id={layer.id} aria-labelledby={`${layer.id}-title`}>
 					<header class="layer__header">
@@ -66,35 +88,30 @@ const firstLayer = (project: (typeof projects)[number]) => layers.find((layer) =
 						{layer.order.map(projectById).map((project) => {
 							const touched = Object.keys(project.work);
 							const others = touched.filter((id) => id !== layer.id);
-							const isFirst = layers.find((l) => project.work[l.id])?.id === layer.id;
 							return (
-								<article class:list={['entry', { 'entry--lead': isFirst && touched.length === 3 }]} id={`${layer.id}-${project.id}`}>
+								<article class:list={['entry', { 'entry--lead': touched.length === 3 }]} id={`${layer.id}-${project.id}`}>
 									<h4>{project.name}</h4>
-									{isFirst && (
-										<>
-											<p class="entry__meta">
-												{project.category} · {project.years} · {project.role}{touched.length === 3 && ' · Spans all three layers'}
-											</p>
-											<p class="entry__summary">{project.summary}</p>
-										</>
-									)}
+									<p class="entry__meta">
+										{project.category} · {project.years} · {project.role}{touched.length === 3 && ' · Spans all three layers'}
+									</p>
+									<p class="entry__summary">{project.summary}</p>
 									<ul class="entry__work">
 										{project.work[layer.id]?.map((line) => <li>{line}</li>)}
 									</ul>
 									<p class="entry__foot">
-										{isFirst && (
-											<span>
-												<span class="visually-hidden">Technologies: </span>{project.stack.join(' · ')}
+										<span>
+											<span class="visually-hidden">Technologies: </span>{project.stack.join(' · ')}
+										</span>
+										{others.length > 0 && (
+											<span class="entry__also">
+												Also under {others.map((id, index) => (
+													<>
+														{index > 0 && ' and '}
+														<a href={`#${id}-${project.id}`}>{layerName(id)}</a>
+													</>
+												))}
 											</span>
 										)}
-										<span class="entry__also">
-											Also under {others.map((id, index) => (
-												<>
-													{index > 0 && ' and '}
-													<a href={`#${id}-${project.id}`}>{layerName(id)}</a>
-												</>
-											))}
-										</span>
 									</p>
 								</article>
 							);
@@ -111,14 +128,23 @@ const firstLayer = (project: (typeof projects)[number]) => layers.find((layer) =
 							<h3>{project.name}</h3>
 							<p class="entry__meta">{project.category} · {project.role}</p>
 							<p class="entry__summary">{project.summary}</p>
-							{layers.filter((layer) => project.work[layer.id]).map((layer) => (
-								<>
-									<h4 class="date-row__layer">{layer.name}</h4>
-									<ul class="entry__work">
-										{project.work[layer.id]?.map((line) => <li>{line}</li>)}
-									</ul>
-								</>
-							))}
+							{/* The summary carries the scan; the bullets wait behind a label that still names the layers. */}
+							<details class="date-row__details">
+								<summary>
+									{workLabel(project)}
+									<svg class="date-row__chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<polyline points="6 9 12 15 18 9"/>
+									</svg>
+								</summary>
+								{layers.filter((layer) => project.work[layer.id]).map((layer) => (
+									<>
+										<h4 class="date-row__layer">{layer.name}</h4>
+										<ul class="entry__work">
+											{project.work[layer.id]?.map((line) => <li>{line}</li>)}
+										</ul>
+									</>
+								))}
+							</details>
 							<p class="entry__foot">
 								<span>
 									<span class="visually-hidden">Technologies: </span>{project.stack.join(' · ')}
@@ -223,7 +249,7 @@ const firstLayer = (project: (typeof projects)[number]) => layers.find((layer) =
 			</div>
 			<SectionHeading
 				title="Get in touch"
-				description="Email me about consulting engagements, roles, or anything you’re building. A short note is fine."
+				description="I’m on a long-term client engagement, but feel free to get in touch about future work or anything you’re building. A short note is fine."
 			/>
 			<div class="actions contact__actions">
 				<a class="button button--primary" href={emailHref}>Email me</a>
@@ -266,22 +292,89 @@ const firstLayer = (project: (typeof projects)[number]) => layers.find((layer) =
 			b.addEventListener('click', function () { show(b.dataset.workView); });
 		});
 
-		// A link to the hash already in the URL fires no hashchange, so clicks reveal the layer view too.
-		document.addEventListener('click', function (e) {
-			var link = e.target.closest && e.target.closest('a[href^="#"]');
-			var target = link && document.getElementById(link.getAttribute('href').slice(1));
-			if (target && views.layers.contains(target) && views.layers.hidden) show('layers');
+		// The rail's tablist shows one layer at a time. It moves into the open layer's header,
+		// so it sits where the layer name was and stays pinned with it.
+		var tablist = views.layers.querySelector('.layer-tabs');
+		var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+		var panels = Array.prototype.slice.call(views.layers.querySelectorAll('.layer'));
+		var narrow = window.matchMedia('(max-width: 860px)');
+
+		function placeTabs(panel) {
+			// Narrow screens pin the tabs above the layer instead of inside its rail.
+			if (narrow.matches) panel.insertBefore(tablist, panel.firstChild);
+			else panel.querySelector('.layer__header').insertBefore(tablist, panel.querySelector('.layer__header p'));
+			tablist.setAttribute('aria-orientation', narrow.matches ? 'horizontal' : 'vertical');
+		}
+
+		function openLayer(id) {
+			var open;
+			panels.forEach(function (panel) {
+				var on = panel.id === id;
+				panel.hidden = !on;
+				if (on) open = panel;
+			});
+			tabs.forEach(function (tab) {
+				var on = tab.dataset.layer === id;
+				tab.setAttribute('aria-selected', String(on));
+				tab.tabIndex = on ? 0 : -1;
+			});
+			placeTabs(open);
+			return open;
+		}
+
+		panels.forEach(function (panel) {
+			panel.setAttribute('role', 'tabpanel');
+			panel.setAttribute('aria-labelledby', 'tab-' + panel.id);
+		});
+		views.layers.classList.add('is-tabbed');
+		tablist.hidden = false;
+		openLayer(panels[0].id);
+		narrow.addEventListener('change', function () {
+			placeTabs(panels.filter(function (panel) { return !panel.hidden; })[0]);
 		});
 
-		// Layer links can arrive while the date view is showing, so reveal their target first.
+		tabs.forEach(function (tab, index) {
+			tab.addEventListener('click', function () {
+				var panel = openLayer(tab.dataset.layer);
+				// Switching from deep in a long layer starts the new one at its top.
+				if (views.layers.getBoundingClientRect().top < 0) panel.scrollIntoView();
+			});
+			tab.addEventListener('keydown', function (e) {
+				var next = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+				var to = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : next ? (index + next + tabs.length) % tabs.length : -1;
+				if (to < 0) return;
+				e.preventDefault();
+				openLayer(tabs[to].dataset.layer);
+				tabs[to].focus();
+			});
+		});
+
+		// Open the view and layer holding a link's target before the browser scrolls to it.
+		function reveal(target) {
+			if (!target || !views.layers.contains(target)) return false;
+			if (views.layers.hidden) show('layers');
+			var panel = target.closest('.layer');
+			if (panel && panel.hidden) openLayer(panel.id);
+			return true;
+		}
+
+		// A link to the hash already in the URL fires no hashchange, so clicks reveal their target too.
+		document.addEventListener('click', function (e) {
+			var link = e.target.closest && e.target.closest('a[href^="#"]');
+			if (link) reveal(document.getElementById(link.getAttribute('href').slice(1)));
+		});
+
 		function revealTarget() {
 			var target = location.hash && document.getElementById(location.hash.slice(1));
-			if (target && views.layers.contains(target) && views.layers.hidden) {
-				show('layers');
-				target.scrollIntoView();
-			}
+			if (target && (views.layers.hidden || (target.closest('.layer') || {}).hidden) && reveal(target)) target.scrollIntoView();
 		}
 		window.addEventListener('hashchange', revealTarget);
+		revealTarget();
+
+		// Print keeps every project's detail, so open the date view's disclosures first.
+		window.addEventListener('beforeprint', function () {
+			document.querySelectorAll('.date-row__details').forEach(function (d) { d.open = true; });
+		});
 
 		// Without the fade, tone sections stay as sharp bands and the ground never changes.
 		if (!document.documentElement.classList.contains('fade')) return;
@@ -583,6 +676,46 @@ const firstLayer = (project: (typeof projects)[number]) => layers.find((layer) =
 		margin-top: 0.35rem;
 	}
 
+	.date-row__details {
+		margin-top: 0.6rem;
+	}
+
+	.date-row__details summary {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 2.75rem;
+		border-radius: var(--radius-sm);
+		font-size: 0.95rem;
+		font-weight: 700;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.date-row__details summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.date-row__chevron {
+		color: var(--accent);
+		transition: transform var(--transition-base);
+	}
+
+	.date-row__details[open] .date-row__chevron {
+		transform: rotate(180deg);
+	}
+
+	.date-row__details .date-row__layer:first-of-type {
+		margin-top: 0.25rem;
+	}
+
+	@media (hover: hover) {
+		.date-row__details summary:hover {
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+	}
+
 	.layer {
 		display: grid;
 		grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.6fr);
@@ -609,6 +742,70 @@ const firstLayer = (project: (typeof projects)[number]) => layers.find((layer) =
 		margin: 0.5rem 0 0;
 		color: var(--muted);
 		text-wrap: pretty;
+	}
+
+	/* The tabs take over from the layer name, which stays as a heading for screen readers. */
+	.is-tabbed .layer__header h3 {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.layer-tabs {
+		display: grid;
+		justify-items: start;
+		gap: 0.1rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.layer-tab {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.45rem;
+		min-height: 2.75rem;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: none;
+		color: var(--muted);
+		font: inherit;
+		font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+		font-weight: 800;
+		line-height: 1.15;
+		letter-spacing: -0.025em;
+		cursor: pointer;
+		transition: color var(--transition-base);
+	}
+
+	.layer-tab[aria-selected="true"] {
+		color: var(--text);
+		cursor: default;
+	}
+
+	.layer-tab__count {
+		font-size: 0.92rem;
+		font-weight: 500;
+		letter-spacing: 0;
+		font-variant-numeric: tabular-nums;
+		color: var(--muted);
+	}
+
+	.layer-tab[aria-selected="true"] .layer-tab__count {
+		color: var(--accent);
+	}
+
+	.layer[hidden],
+	.layer-tabs[hidden] {
+		display: none;
+	}
+
+	@media (hover: hover) {
+		.layer-tab:not([aria-selected="true"]):hover {
+			color: var(--text);
+		}
 	}
 
 	.layer__entries {
@@ -992,6 +1189,34 @@ const firstLayer = (project: (typeof projects)[number]) => layers.find((layer) =
 			margin-bottom: 1.5rem;
 		}
 
+		/* Narrow screens pin the tabs as one row under the nav, in place of the layer name. */
+		.layer-tabs {
+			position: sticky;
+			top: var(--nav-height);
+			z-index: 1;
+			display: flex;
+			gap: 1.5rem;
+			margin: 0;
+			padding: 0.25rem 0;
+			background: var(--ground);
+		}
+
+		:global(html.fade) .layer-tabs {
+			transition: background-color var(--transition-ground);
+		}
+
+		.layer-tab {
+			font-size: 1.35rem;
+		}
+
+		.is-tabbed .layer__header p {
+			margin-top: 0.25rem;
+		}
+
+		.is-tabbed .entry {
+			scroll-margin-top: 3.5rem;
+		}
+
 		.entry {
 			scroll-margin-top: 2.7rem;
 		}
@@ -1047,7 +1272,8 @@ const firstLayer = (project: (typeof projects)[number]) => layers.find((layer) =
 	}
 
 	@media (max-height: 480px) {
-		.layer__header h3 {
+		.layer__header h3,
+		.layer-tabs {
 			position: static;
 		}
 	}
@@ -1090,6 +1316,23 @@ const firstLayer = (project: (typeof projects)[number]) => layers.find((layer) =
 		.layer__header,
 		.layer__header h3 {
 			position: static;
+		}
+
+		/* Print shows every layer, named by its own heading. */
+		.layer-tabs {
+			display: none;
+		}
+
+		.layer[hidden] {
+			display: grid;
+		}
+
+		.is-tabbed .layer__header h3 {
+			position: static;
+			width: auto;
+			height: auto;
+			overflow: visible;
+			clip-path: none;
 		}
 
 		.section {

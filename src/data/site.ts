@@ -9,7 +9,7 @@ export const site = {
 	email: 'peter.sormunen@outlook.com',
 	location: 'Espoo, Finland',
 	timezone: 'Finnish time (EET/EEST)',
-	availability: 'Open to consulting engagements and new full-\u2060time roles',
+	availability: 'On a long-term client engagement, but always happy to hear from you',
 	linkedin: 'https://www.linkedin.com/in/petersormunen',
 	github: 'https://github.com/sormpe',
 	statement: 'Frontend, backend and cloud, on new\u00a0systems and the ones you already run.',
@@ -20,9 +20,9 @@ export const experience = [
 		company: 'Crowd Collective',
 		title: 'Senior Consultant',
 		period: '2021–present',
-		projects: ['matching', 'university', 'high-traffic', 'pricing'],
+		projects: ['erp', 'matching', 'university', 'high-traffic', 'pricing'],
 		summary:
-			'Consultant across client engagements in higher education, high-traffic consumer web, and B2B pricing, alongside internal tooling. My work has ranged from hands-on development to helping teams plan and deliver their work.',
+			'Consultant across client engagements in enterprise ERP, higher education, high-traffic consumer web, and B2B pricing, alongside internal tooling. My work has ranged from hands-on development to helping teams plan and deliver their work.',
 	},
 	{
 		company: 'Aalto University',
@@ -38,7 +38,7 @@ export const experience = [
 		period: '2016–2019',
 		projects: [],
 		summary:
-			'Built frontend and React Native features across security products, refactoring existing code, supporting an Android app in production, maintaining WordPress sites, and carrying out black-box testing.',
+			'Built frontend and React Native features across security products, refactoring existing code, supporting an Android app in production, maintaining WordPress sites, building CI/CD pipelines, and carrying out black-box testing.',
 	},
 ];
 
@@ -70,13 +70,13 @@ export const layers = [
 		id: 'frontend',
 		name: 'Frontend',
 		intro: 'Interfaces people use every day, and the codebases behind them.',
-		order: ['pricing', 'university', 'high-traffic', 'education'],
+		order: ['erp', 'pricing', 'university', 'high-traffic', 'portfolio', 'education'],
 	},
 	{
 		id: 'backend',
 		name: 'Backend',
 		intro: 'Services, integrations, and the business rules they carry.',
-		order: ['pricing', 'matching', 'education', 'university'],
+		order: ['erp', 'pricing', 'university', 'matching', 'education'],
 	},
 	{
 		id: 'cloud',
@@ -100,10 +100,29 @@ export const projects: {
 	work: Partial<Record<LayerId, string[]>>;
 }[] = [
 	{
+		id: 'erp',
+		name: 'ERP Modernisation',
+		category: 'Client work',
+		years: '2026–present',
+		role: 'AI agent engineer',
+		summary: 'Modernising a business-critical ERP from a legacy Java interface to React, with AI agents doing the conversion.',
+		stack: ['React', 'TypeScript', 'Java', 'Claude Code'],
+		work: {
+			frontend: [
+				'Build the system’s search views, editors, and dialogs in React, steering AI agents that convert the legacy interface.',
+				'Review and refine agent-generated code so it meets the project’s architecture and UI standards.',
+			],
+			backend: [
+				'Design the REST APIs behind the new views, on a Java backend.',
+				'Build the tooling and checks that keep agent-driven development safe at this scale.',
+			],
+		},
+	},
+	{
 		id: 'matching',
 		name: 'Consultant Matching Tool',
 		category: 'Internal · Crowd Collective',
-		years: '2026–present',
+		years: '2026',
 		role: 'Full-stack AI developer',
 		summary: 'An LLM-based tool that matches consultants to new job listings.',
 		stack: ['Python', 'AWS', 'LLM'],
@@ -111,8 +130,24 @@ export const projects: {
 			backend: [
 				'Built a Python service that collects job listings from several sources and uses an LLM to rank the best-fitting consultants.',
 				'Built spec-first: written specifications and implementation plans guide AI-agent-based development.',
+				'Added custom agents to the workflow, including a code reviewer agent that checks generated code against the project’s conventions before it’s accepted.',
 			],
 			cloud: ['Runs on AWS and delivers its results automatically to the team’s chat.'],
+		},
+	},
+	{
+		id: 'portfolio',
+		name: 'This Portfolio',
+		category: 'Personal project',
+		years: '2026–present',
+		role: 'Designer and developer',
+		summary: 'The site you’re on, designed and built with AI agents.',
+		stack: ['Astro', 'TypeScript', 'Claude Code'],
+		work: {
+			frontend: [
+				'Built with Claude Code, using a design skill to steer the agent away from generic AI-generated UI.',
+				'Refined typography, colour, spacing, and responsiveness through rounds of critique, audit, and polish.',
+			],
 		},
 	},
 	{
@@ -122,14 +157,19 @@ export const projects: {
 		years: '2024–2026',
 		role: 'Full-stack developer',
 		summary: 'Full-stack work across several web services for a large university.',
-		stack: ['React', 'TypeScript', 'Java', 'Spring Boot', 'PostgreSQL'],
+		stack: ['React', 'TypeScript', 'Node.js', 'Elasticsearch', 'PostgreSQL', 'Java'],
 		work: {
 			frontend: [
 				'Added TypeScript to older JavaScript codebases and moved component tests from Enzyme to React Testing Library, without pausing feature work.',
 				'Worked on major features, including a new course search.',
 				'Improved accessibility with the team’s specialists and supported design system adoption across services.',
+				'Brought AI agents into the team’s daily development and started a wider discussion on AI-assisted development at the university.',
 			],
-			backend: ['Worked on backend services in Java and Spring Boot, with PostgreSQL.'],
+			backend: [
+				'Built the backend for the new course search: an Express API and an Elasticsearch indexer that gathers data from the student information system.',
+				'Built a multi-stage, multi-party submission process end to end, with statuses, comments, grades, user roles, and audit logging.',
+				'Integrated library, event, and lunch menu services, and made smaller fixes to Java and Spring Boot integration services.',
+			],
 		},
 	},
 	{
@@ -141,10 +181,14 @@ export const projects: {
 		summary: 'Frontend development for a high-traffic consumer web service.',
 		stack: ['React', 'TypeScript', 'AWS'],
 		work: {
-			frontend: ['Delivered new features and fixed production issues on a high-traffic service.'],
+			frontend: [
+				'Delivered new features and fixed production issues on a high-traffic service.',
+				'Reviewed code to keep releases consistent, and contributed to early work on a major platform migration.',
+			],
 			cloud: [
 				'Designed and built a rate-limiting proxy on AWS Lambda, deployed with CDK, to cut automated traffic.',
 				'Helped the cloud team adopt TypeScript for new CDK projects.',
+				'Designed the proxy’s Redshift database with the cloud team and built its CI/CD pipeline.',
 			],
 		},
 	},
@@ -159,11 +203,15 @@ export const projects: {
 		work: {
 			frontend: ['Built the React and TypeScript interface for creating customer price lists and, later, offers.'],
 			backend: [
-				'Joined on day one and took part in the key architecture decisions.',
+				'Joined on day one as the first developer and built the backend and PostgreSQL database from scratch.',
+				'Designed a normalised data model for price rounding, the organisation structure, bulk price changes, and imports of legacy data, then extended it to offers without large migrations.',
 				'Built and maintained integrations with the company’s ERP, the source for pricing and customer data.',
 				'Worked through requirements with business stakeholders and turned their pricing rules into features.',
 			],
-			cloud: ['Worked with the system’s hosting on AWS and Heroku, using Docker.'],
+			cloud: [
+				'Ran the databases on AWS RDS with CloudWatch logging and backups, and stored generated PDFs in S3.',
+				'Built the CI/CD pipeline, with Docker and Heroku.',
+			],
 		},
 	},
 	{
@@ -179,7 +227,7 @@ export const projects: {
 				'Built the Gatsby and React platform around what course instructors needed, including tools for reusable code annotations.',
 				'In use from the spring 2021 course, with positive feedback from users.',
 			],
-			backend: ['Connected several grading services and added LTI.'],
+			backend: ['Connected several grading services and added LTI so the platform works across learning environments.'],
 		},
 	},
 ];
@@ -187,11 +235,11 @@ export const projects: {
 export const skills = [
 	{ group: 'Languages', items: ['TypeScript', 'JavaScript', 'Java', 'Python', 'PHP'] },
 	{ group: 'Frontend', items: ['React', 'Next.js', 'Gatsby', 'React Native'] },
-	{ group: 'Backend & data', items: ['Node.js', 'Express', 'Spring Boot', 'Ruby on Rails', 'GraphQL', 'PostgreSQL', 'MongoDB', 'ElasticSearch'] },
+	{ group: 'Backend & data', items: ['Node.js', 'Express', 'Spring Boot', 'Ruby on Rails', 'REST APIs', 'GraphQL', 'PostgreSQL', 'MongoDB', 'Elasticsearch'] },
 	{ group: 'Testing', items: ['Playwright', 'Cypress', 'Vitest', 'React Testing Library'] },
-	{ group: 'Cloud & DevOps', items: ['AWS', 'Docker', 'OpenShift', 'Ansible', 'Sentry'] },
-	{ group: 'AI-assisted development', items: ['Claude Code', 'GitHub Copilot', 'Spec-driven development', 'LLM integration'] },
-	{ group: 'Ways of working', items: ['Scrum facilitation', 'Accessibility', 'Design systems'] },
+	{ group: 'Cloud & DevOps', items: ['AWS', 'AWS CDK', 'Docker', 'CI/CD', 'OpenShift', 'Ansible', 'Sentry'] },
+	{ group: 'AI-assisted development', items: ['Claude Code', 'GitHub Copilot', 'Custom agents', 'Spec-driven development', 'Agentic workflows', 'LLM integration'] },
+	{ group: 'Ways of working', items: ['Scrum facilitation', 'Requirements analysis', 'Code review', 'Accessibility', 'Design systems'] },
 ];
 
 export const spokenLanguages = ['Finnish (native)', 'English (professional)', 'Swedish (basic)'];

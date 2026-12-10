@@ -264,7 +264,7 @@ Layers, experience rows and About share one split of 0.7 to 1.6 with a column ga
 At 860px and below the splits stack and contact details become one column. At 800px the nav links collapse into a menu, or stay inline without JavaScript, in which case the nav stops being sticky. At 760px the portrait becomes a 4.5rem circle beside the byline, with the statement full width below. At 520px the primary button takes a full row and secondary buttons share the next one. At 380px the nav wordmark is removed to make room. In windows 480px tall or shorter, the nav and layer titles stop pinning to leave room for content. Print removes the nav, portrait, actions, work call to action and cross-links, and keeps entries whole.
 
 ### Named Rules
-**The Layer Rail Rule.** A layer's name is always visible while its projects scroll. On wide screens the header sticks in the left column, 1.5rem below the nav. Once stacked, the title alone pins directly under the nav on a page-coloured strip, and entries get a scroll margin so a jump lands clear of it.
+**The Layer Rail Rule.** A layer's name is always visible while its projects scroll. With JavaScript, the names are the Layer Tabs and only the open layer shows. On wide screens the tabs sit in the left column, above the open layer's intro and mark, and stick 1.5rem below the nav. Once stacked, the tabs pin as one row directly under the nav on a page-coloured strip, and entries get a scroll margin so a jump lands clear of it. Without JavaScript, and in print, every layer shows, each named by its own heading.
 
 **The First Mention Rule.** A project's summary, metadata and stack appear once, under the first layer it belongs to. Later layers show only what was done in that layer, with links back to its other layers.
 
@@ -302,10 +302,10 @@ Solid and direct, with a clear difference between the one main action and everyt
 **The Deferred Wordmark Rule.** The hero already names Peter, so the nav wordmark stays hidden while the hero byline is on screen and fades in once it has scrolled under the nav. Without JavaScript the wordmark is always visible.
 
 ### Project Entry
-Text directly on the page with no container. The name, then on first mention a meta line and summary, then accent-marked bullets of the layer's work, then a foot line with the stack and "Also under" links. A project spanning all three layers takes the Project Lead size and says so in its meta line.
+Text directly on the page with no container. The name, a meta line and summary, then accent-marked bullets of the layer's work, then a foot line with the stack and any "Also under" links. Each layer is read on its own, so every entry carries its meta line and summary. A project spanning all three layers takes the Project Lead size and says so in its meta line.
 
 ### Arrival Highlight
-The signature interaction. Each "Also under" link jumps to the same project in another layer, and the target entry lights up in the soft accent. The tint holds for the first 38% of a 2.2s animation so that it's still visible when smooth scrolling lands, then fades to nothing. With reduced motion, the tint simply stays while the entry remains the link target.
+The signature interaction. Each "Also under" link opens the other layer's tab and jumps to the same project there, and the target entry lights up in the soft accent. The tint holds for the first 38% of a 2.2s animation so that it's still visible when smooth scrolling lands, then fades to nothing. With reduced motion, the tint simply stays while the entry remains the link target.
 
 **The Once Only Rule.** The highlight plays once per arrival and never loops, pulses or responds to hover. It exists to confirm where a jump landed.
 
@@ -315,8 +315,11 @@ A 1px line above each row, with the period in the narrow column and employer, ti
 ### Work Switch
 A two-button control above Work: "By layer", the default, and "By date". It sits on a Page Alt track, and the active button takes the ink fill. It needs JavaScript, so it is hidden without it and the layer view remains. Switching changes the view without moving the page, and a link into the layer view reveals that view first.
 
+### Layer Tabs
+The By layer view shows one layer at a time. Its tablist names Frontend, Backend and Cloud in the layer heading style, with the open one in ink and the others muted until hovered, each followed by its project count in Meta, vermilion on the open tab. Arrow keys, Home and End move between tabs. Choosing a tab while scrolled past the top of Work brings the new layer's top into view. A link into any layer opens its tab first, and Frontend is open by default.
+
 ### Date Row
-The By date view lists each project once, newest first, with its years in the left column and its name, summary, per-layer bullets and stack on the right, using the same split as Experience.
+The By date view lists each project once, newest first, with its years in the left column and its name, meta line, summary and stack on the right, using the same split as Experience. The per-layer bullets wait behind a disclosure labelled with the layers it holds, such as "Frontend and backend work", in bold UI text with a vermilion chevron that turns when open. It is a native `details` element, so it works without JavaScript, and print opens every one.
 
 ### Experience Projects
 Under each employer's summary, a compact list of that employer's projects, each row a single link holding its years and name, going to its first entry in Work. It holds no project detail of its own.
